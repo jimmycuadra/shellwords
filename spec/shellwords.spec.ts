@@ -17,6 +17,11 @@ describe("Shellwords", () => {
       expect(results).toEqual(["foo bar", "baz"]);
     });
 
+    it("keeps a final empty quoted word", () => {
+      expect(split('""')).toEqual([""]);
+      expect(split("foo ''")).toEqual(["foo", ""]);
+    });
+
     it("respects escaped characters", () => {
       const results = split("foo\\ bar baz");
       expect(results).toEqual(["foo bar", "baz"]);
@@ -58,12 +63,22 @@ describe("Shellwords", () => {
       const results = join(["foo", "'\"'", "bar"]);
       expect(results).toEqual("foo \\'\\\"\\' bar");
     });
+
+    it("keeps empty arguments", () => {
+      const command = join(["foo", "", "bar"]);
+      expect(command).toEqual("foo '' bar");
+      expect(split(command)).toEqual(["foo", "", "bar"]);
+    });
   });
 
   describe("#escape", () => {
     it("escapes a string to be safe for shell command line", () => {
       const results = escape("foo '\"' bar");
       expect(results).toEqual("foo\\ \\'\\\"\\'\\ bar");
+    });
+
+    it("quotes an empty string", () => {
+      expect(escape("")).toEqual("''");
     });
 
     it("dummy escapes any multibyte chars", () => {

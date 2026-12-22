@@ -30,6 +30,7 @@ const scan = (
 export const split = (line = "") => {
   const words = [];
   let field = "";
+  let hasEmptyQuote = false;
   scan(
     line,
     /\s*(?:([^\s\\'"]+)|'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|(\\.?)|(\S))(\s|$)?/,
@@ -38,6 +39,10 @@ export const split = (line = "") => {
 
       if (garbage != null) {
         throw new Error(`Unmatched quote: ${line}`);
+      }
+
+      if (sq === "" || dq === "") {
+        hasEmptyQuote = true;
       }
 
       if (word) {
@@ -61,11 +66,12 @@ export const split = (line = "") => {
       if (separator != null) {
         words.push(field);
         field = "";
+        hasEmptyQuote = false;
       }
     },
   );
 
-  if (field) {
+  if (field || hasEmptyQuote) {
     words.push(field);
   }
 
@@ -79,6 +85,10 @@ export const split = (line = "") => {
  * @returns The escaped string.
  */
 export const escape = (str = "") => {
+  if (str === "") {
+    return "''";
+  }
+
   return str
     .replace(/([^A-Za-z0-9_\-.,:/@\n])/g, "\\$1")
     .replace(/\n/g, "'\n'");
